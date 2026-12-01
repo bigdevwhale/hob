@@ -35,8 +35,11 @@ object DemoSeed {
         room("shed", dacha, L("Shed", "Сарай"), "🪵", L("shelving", "стеллаж"), L("by the wall", "у стены"))
         room("attic", dacha, L("Attic", "Чердак"), "🕯️", L("trunk", "сундук"))
 
+        fun spotIn(room: String, i: Int, all: List<Spot>) = all.filter { it.room == rooms[room] && it.parent == 0L }.sortedBy { it.sort }[i].id
+        // The kids' wardrobe has shelves of its own.
+        c.dao.spotsNow().let { all -> for (n in listOf(L("top shelf", "верхняя полка"), L("bottom shelf", "нижняя полка"))) c.addSpot(rooms.getValue("kids"), n, spotIn("kids", 0, all)) }
         val spots = c.dao.spotsNow()
-        fun spot(room: String, i: Int) = spots.filter { it.room == rooms[room] }.sortedBy { it.sort }[i].id
+        fun spot(room: String, i: Int) = spotIn(room, i, spots)
         val box = mutableMapOf<Int, Long>()
         box[1] = c.addBox(spot("hall", 0), L("Winter 110–116", "Зима 110–116"))
         box[2] = c.addBox(spot("hall", 1), L("Papers", "Документы"))
@@ -71,8 +74,8 @@ object DemoSeed {
             T(L("Winter boots", "Зимние ботинки"), "🥾", "shoes", "kids", L("under the bed", "под кроватью"), ago = 600, size = Size.FOOT, label = "29", past = listOf(misha)),
             T(L("Bike 16″", "Велосипед 16″"), "🚲", "sport", "shed", L("by the wall", "у стены"), ago = 150, size = Size.HEIGHT, label = "100–118", past = listOf(misha)),
             T(L("Old vacuum cleaner", "Старый пылесос"), "🧹", "tech", "shed", L("by the wall", "у стены"), ago = 1220),
-            T(L("Board games", "Настольные игры"), "🎲", "toys", "kids", L("wardrobe", "шкаф"), ago = 35),
-            T(L("Lego", "Лего"), "🧱", "toys", "kids", L("wardrobe", "шкаф"), ago = 10),
+            T(L("Board games", "Настольные игры"), "🎲", "toys", "kids", L("top shelf", "верхняя полка"), ago = 35),
+            T(L("Lego", "Лего"), "🧱", "toys", "kids", L("bottom shelf", "нижняя полка"), ago = 10),
         )
         for (t in list) {
             val sp = if (t.box != 0) boxSpot.getValue(box.getValue(t.box)) else spots.first { it.room == rooms[t.room] && it.name == t.spot }.id

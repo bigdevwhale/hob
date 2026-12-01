@@ -110,6 +110,11 @@
     <string name="pick_spot">Место</string>
     <string name="pick_box">Коробка</string>
     <string name="plus_spot">+ место</string>
+    <string name="plus_section">+ секция</string>
+    <string name="new_section">Новая секция в «%1$s»</string>
+    <string name="new_section_hint">Левый ящик</string>
+    <string name="section_presets">верхняя полка|средняя полка|нижняя полка|левый ящик|правый ящик|верхний ящик|нижний ящик|дверца|штанга</string>
+    <string name="pick_section">Внутри «%1$s»</string>
     <string name="plus_box">+ коробка</string>
     <string name="no_box">Без коробки</string>
     <string name="no_rooms">Сначала добавьте комнату.</string>

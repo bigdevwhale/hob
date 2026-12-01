@@ -1,6 +1,7 @@
 package app.hob.ui.house
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +42,7 @@ import app.hob.R
 import app.hob.data.now
 import app.hob.container
 import app.hob.data.Box as BoxRow
+import app.hob.data.Spot
 import app.hob.domain.House
 import app.hob.ui.Nav
 import app.hob.ui.Overlay
@@ -90,7 +92,7 @@ fun RoomScreen(id: Long, h: House, nav: Nav) {
     val c = LocalContext.current.container
     val r = h.roomOf[id] ?: run { nav.close(); return }
     val inside = h.thingsIn(id)
-    var newSpot by remember { mutableStateOf(false) }
+    var newSpot by remember { mutableStateOf<Long?>(null) } // the spot a new one goes into; 0 = the room itself
 
     Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) {
         TopBar("${r.emoji} ${r.name}", listOfNotNull(h.placeOf[r.place]?.name, if (inside.isEmpty()) stringResource(R.string.empty_yet) else things(inside.size)).joinToString(" · "), { nav.close() }) {
@@ -106,33 +108,58 @@ fun RoomScreen(id: Long, h: House, nav: Nav) {
                 Btn(stringResource(R.string.dark_go), { nav.open(Overlay.Edit(room = id)) }, Modifier.padding(top = 14.dp))
             }
         }
-        for (s in h.spotsIn(id)) {
-            val here = h.thingsAt(s.id)
-            val boxes = h.boxesAt(s.id)
-            SectionTitle(s.name.replaceFirstChar { it.uppercase() }, note = if (here.isEmpty()) null else things(here.size))
+        for (s in h.topSpotsIn(id)) {
+            val all = h.thingsUnder(s.id)
+            SectionTitle(s.name.replaceFirstChar { it.uppercase() }, note = if (all.isEmpty()) null else things(all.size))
             Card(Modifier.padding(horizontal = 18.dp).fillMaxWidth(), pad = 12.dp) {
-                for (b in boxes) Box(Modifier.padding(bottom = 8.dp)) { BoxLine(b, h.thingsInBox(b.id).size) { nav.open(Overlay.Box(b.id)) } }
-                for (t in here.filter { it.box == 0L }) ThingRow(t, null, { nav.open(Overlay.Thing(t.id)) },
-                    tag = { if (h.next(t) != null || t.lent) KidTag(h, t) else Tag(stringResource(R.string.touched_ago, ago(h.day - t.touched))) })
-                if (here.isEmpty() && boxes.isEmpty()) Text(stringResource(R.string.spot_empty), style = T.Small, modifier = Modifier.padding(bottom = 8.dp))
-                Row(Modifier.padding(top = 4.dp)) {
-                    Btn(stringResource(R.string.put_here), { nav.open(Overlay.Edit(room = id, spot = s.id)) }, kind = Kind.GHOST, small = true)
-                    if (here.isEmpty() && boxes.isEmpty()) {
-                        Box(Modifier.weight(1f))
-                        Icon(Icons.Outlined.Delete, stringResource(R.string.delete), tint = C.muted, modifier = Modifier.clip(R14).clickable { c.write { dao.drop(s) } }.padding(8.dp).size(20.dp))
-                    }
-                }
+                SpotInside(s, h, nav) { newSpot = it }
             }
         }
-        Btn(stringResource(R.string.plus_spot_long), { newSpot = true }, Modifier.padding(18.dp).fillMaxWidth(), Kind.GHOST)
+        Btn(stringResource(R.string.plus_spot_long), { newSpot = 0L }, Modifier.padding(18.dp).fillMaxWidth(), Kind.GHOST)
     }
 
-    if (newSpot) {
-        var name by remember { mutableStateOf("") }
-        Sheet(stringResource(R.string.new_spot), { newSpot = false }) {
-            Field(name, { name = it }, null, hint = stringResource(R.string.new_spot_hint))
-            Box(Modifier.padding(top = 10.dp)) { Chips { for (s in stringResource(R.string.spot_presets).split('|')) Chip(s, name == s) { name = s } } }
-            Btn(stringResource(R.string.add_btn), { c.write { addSpot(id, name) }; newSpot = false }, Modifier.fillMaxWidth().padding(top = 16.dp), enabled = name.isNotBlank())
+    newSpot?.let { parent ->
+        val section = parent != 0L
+        var name by remember(parent) { mutableStateOf("") }
+        Sheet(if (section) stringResource(R.string.new_section, h.spotOf[parent]?.name ?: "") else stringResource(R.string.new_spot), { newSpot = null }) {
+            Field(name, { name = it }, null, hint = stringResource(if (section) R.string.new_section_hint else R.string.new_spot_hint))
+            Box(Modifier.padding(top = 10.dp)) {
+                Chips { for (s in stringResource(if (section) R.string.section_presets else R.string.spot_presets).split('|')) Chip(s, name == s) { name = s } }
+            }
+            Btn(stringResource(R.string.add_btn), { c.write { addSpot(id, name, parent) }; newSpot = null }, Modifier.fillMaxWidth().padding(top = 16.dp), enabled = name.isNotBlank())
+        }
+    }
+}
+
+/** What lies on a spot: its boxes, its loose things, then its sections, each framed and holding the same again. */
+@Composable
+private fun SpotInside(s: Spot, h: House, nav: Nav, onAddSection: (Long) -> Unit) {
+    val c = LocalContext.current.container
+    val here = h.thingsAt(s.id)
+    val boxes = h.boxesAt(s.id)
+    val sections = h.sectionsOf(s.id)
+    for (b in boxes) Box(Modifier.padding(bottom = 8.dp)) { BoxLine(b, h.thingsInBox(b.id).size) { nav.open(Overlay.Box(b.id)) } }
+    for (t in here.filter { it.box == 0L }) ThingRow(t, null, { nav.open(Overlay.Thing(t.id)) },
+        tag = { if (h.next(t) != null || t.lent) KidTag(h, t) else Tag(stringResource(R.string.touched_ago, ago(h.day - t.touched))) })
+    for (sec in sections) {
+        val all = h.thingsUnder(sec.id)
+        Column(Modifier.padding(bottom = 8.dp).fillMaxWidth().clip(R14).border(1.dp, C.line, R14).padding(10.dp)) {
+            Row(Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(sec.name.replaceFirstChar { it.uppercase() }, style = T.Strong, modifier = Modifier.weight(1f))
+                if (all.isNotEmpty()) Text(things(all.size), style = T.Small)
+            }
+            SpotInside(sec, h, nav, onAddSection)
+        }
+    }
+    val empty = here.isEmpty() && boxes.isEmpty() && sections.isEmpty()
+    if (empty) Text(stringResource(R.string.spot_empty), style = T.Small, modifier = Modifier.padding(bottom = 8.dp))
+    Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Btn(stringResource(R.string.put_here), { nav.open(Overlay.Edit(room = s.room, spot = s.id)) }, kind = Kind.GHOST, small = true)
+        Box(Modifier.size(6.dp))
+        Btn(stringResource(R.string.plus_section), { onAddSection(s.id) }, kind = Kind.GHOST, small = true)
+        if (empty) {
+            Box(Modifier.weight(1f))
+            Icon(Icons.Outlined.Delete, stringResource(R.string.delete), tint = C.muted, modifier = Modifier.clip(R14).clickable { c.write { dao.drop(s) } }.padding(8.dp).size(20.dp))
         }
     }
 }
@@ -153,7 +180,7 @@ fun BoxScreen(id: Long, h: House, nav: Nav) {
                 BoxIcon(b.num)
                 Column(Modifier.padding(start = 12.dp).weight(1f)) {
                     Text(stringResource(R.string.lies_at), style = T.Tiny)
-                    Text(listOfNotNull(room?.let { "${it.emoji} ${it.name}" }, spot?.name).joinToString(" · "), style = T.Strong)
+                    Text(listOfNotNull(room?.let { "${it.emoji} ${it.name}" }, h.spotName(b.spot).ifBlank { null }).joinToString(" · "), style = T.Strong)
                 }
             }
             Text(stringResource(R.string.box_write_b, b.num), style = T.Small, modifier = Modifier.padding(top = 10.dp))

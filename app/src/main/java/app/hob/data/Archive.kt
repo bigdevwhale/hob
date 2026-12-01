@@ -23,7 +23,7 @@ object Archive {
         val root = JSONObject().put("app", "hob").put("version", VERSION)
         root.put("places", JSONArray(d.placesNow().map { JSONObject().put("id", it.id).put("name", it.name).put("sort", it.sort).put("uid", it.uid) }))
         root.put("rooms", JSONArray(d.roomsNow().map { JSONObject().put("id", it.id).put("place", it.place).put("name", it.name).put("emoji", it.emoji).put("sort", it.sort).put("uid", it.uid) }))
-        root.put("spots", JSONArray(d.spotsNow().map { JSONObject().put("id", it.id).put("room", it.room).put("name", it.name).put("sort", it.sort).put("uid", it.uid) }))
+        root.put("spots", JSONArray(d.spotsNow().map { JSONObject().put("id", it.id).put("room", it.room).put("name", it.name).put("sort", it.sort).put("uid", it.uid).put("parent", it.parent) }))
         root.put("boxes", JSONArray(d.boxesNow().map { JSONObject().put("id", it.id).put("num", it.num).put("label", it.label).put("spot", it.spot).put("uid", it.uid) }))
         root.put("things", JSONArray(d.thingsNow().map { t ->
             JSONObject().put("id", t.id).put("name", t.name).put("emoji", t.emoji).put("cat", t.cat).put("spot", t.spot).put("box", t.box).put("note", t.note)
@@ -66,7 +66,7 @@ object Archive {
             d.clearEvents(); d.clearMeasures(); d.clearThings(); d.clearBoxes(); d.clearSpots(); d.clearRooms(); d.clearPlaces(); d.clearKids(); d.clearBorrowed()
             root.optJSONArray("places")?.objects()?.forEach { d.add(Place(it.getLong("id"), it.getString("name"), it.optInt("sort"), it.optString("uid", uid()))) }
             root.optJSONArray("rooms")?.objects()?.forEach { d.add(Room(it.getLong("id"), it.getLong("place"), it.getString("name"), it.optString("emoji", "📦"), it.optInt("sort"), it.optString("uid", uid()))) }
-            root.optJSONArray("spots")?.objects()?.forEach { d.add(Spot(it.getLong("id"), it.getLong("room"), it.getString("name"), it.optInt("sort"), it.optString("uid", uid()))) }
+            root.optJSONArray("spots")?.objects()?.forEach { d.add(Spot(it.getLong("id"), it.getLong("room"), it.getString("name"), it.optInt("sort"), it.optString("uid", uid()), parent = it.optLong("parent"))) }
             root.optJSONArray("boxes")?.objects()?.forEach { d.add(Box(it.getLong("id"), it.getInt("num"), it.optString("label"), it.getLong("spot"), it.optString("uid", uid()))) }
             root.optJSONArray("things")?.objects()?.forEach { o ->
                 d.add(Thing(id = o.getLong("id"), name = o.getString("name"), emoji = o.optString("emoji", "📦"), cat = o.optString("cat", "other"), spot = o.optLong("spot"),
@@ -92,11 +92,18 @@ object Archive {
         val spots = d.spotsNow().associateBy { it.id }
         val boxes = d.boxesNow().associateBy { it.id }
         val places = d.placesNow().associateBy { it.id }
+        /** «шкаф › верхняя полка», guarding against a loop. */
+        fun path(id: Long): String {
+            val names = mutableListOf<String>(); val seen = mutableSetOf<Long>()
+            var s = spots[id]
+            while (s != null && seen.add(s.id)) { names.add(0, s.name); s = spots[s.parent] }
+            return names.joinToString(" › ")
+        }
         fun q(s: String) = "\"" + s.replace("\"", "\"\"") + "\""
         val sb = StringBuilder("\uFEFF").append(header.joinToString(";") { q(it) }).append("\r\n")
         for (t in d.thingsNow().filter { it.home }.sortedBy { it.name.lowercase() }) {
             val s = spots[t.spot]; val r = s?.let { rooms[it.room] }; val p = r?.let { places[it.place] }
-            sb.append(listOf(t.name, p?.name ?: "", r?.name ?: "", s?.name ?: "", boxes[t.box]?.let { "№${it.num} ${it.label}".trim() } ?: "", t.sizeLabel, t.lentTo, t.note)
+            sb.append(listOf(t.name, p?.name ?: "", r?.name ?: "", path(t.spot), boxes[t.box]?.let { "№${it.num} ${it.label}".trim() } ?: "", t.sizeLabel, t.lentTo, t.note)
                 .joinToString(";") { q(it) }).append("\r\n")
         }
         out.write(sb.toString().toByteArray())

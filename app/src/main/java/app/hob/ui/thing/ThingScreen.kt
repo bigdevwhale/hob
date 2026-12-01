@@ -164,8 +164,8 @@ fun ThingScreen(id: Long, h: House, nav: Nav) {
             Sheet(stringResource(if (ask == Ask.MOVE) R.string.move_t else R.string.put_away_t), { ask = null }) {
                 Picker(h, w) { w = it }
                 Btn(stringResource(R.string.move_here), {
-                    val room = h.roomOf[w.room]; val spot = h.spotOf[w.spot]
-                    val label = listOfNotNull(room?.name, spot?.name).joinToString(" · ")
+                    val room = h.roomOf[w.room]
+                    val label = listOfNotNull(room?.name, h.spotName(w.spot).ifBlank { null }).joinToString(" · ")
                     c.write { if (ask == Ask.MOVE) move(t, w.spot, w.box, label) else putAway(t, w.spot, w.box); ask = null }
                 }, Modifier.fillMaxWidth().padding(top = 18.dp), enabled = w.spot != 0L)
             }

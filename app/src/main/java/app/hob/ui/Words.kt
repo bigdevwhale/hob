@@ -22,7 +22,7 @@ object Words {
         val parts = mutableListOf<String>()
         if (place != null && place.id != h.places.firstOrNull()?.id) parts += place.name
         parts += room.name
-        parts += spot.name
+        parts += h.spotName(spot.id)
         h.boxOf[t.box]?.let { parts += ctx.getString(R.string.box_n, it.num) }
         return parts.joinToString(" · ")
     }

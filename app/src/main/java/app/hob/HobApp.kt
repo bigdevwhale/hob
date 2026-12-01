@@ -71,7 +71,9 @@ class AppContainer(context: Context) {
         ids.forEachIndexed { i, id -> rooms[id]?.takeIf { it.sort != i }?.let { dao.save(it.copy(sort = i, updated = now())) } }
     }
 
-    suspend fun addSpot(room: Long, name: String): Long = dao.add(Spot(room = room, name = name.trim(), sort = dao.spotsNow().count { it.room == room }))
+    /** A spot in the room, or a section of [parent] (a shelf of the wardrobe), last among its neighbours. */
+    suspend fun addSpot(room: Long, name: String, parent: Long = 0): Long =
+        dao.add(Spot(room = room, name = name.trim(), parent = parent, sort = dao.spotsNow().count { it.room == room && it.parent == parent }))
 
     suspend fun addBox(spot: Long, label: String): Long = dao.add(Box(num = dao.lastBox() + 1, label = label.trim(), spot = spot))
 

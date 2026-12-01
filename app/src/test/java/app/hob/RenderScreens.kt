@@ -67,6 +67,11 @@ abstract class ScreensBase {
         val (hall, box, jacket, vanya) = runBlocking {
             listOf(c.dao.roomsNow().first().id, c.dao.boxesNow().first().id, c.dao.thingsNow().first().id, c.dao.kidsNow().maxBy { it.born }.id)
         }
+        // A room whose wardrobe has shelves, and a thing on one of them.
+        val (shelved, onShelf) = runBlocking {
+            val sec = c.dao.spotsNow().last { it.parent != 0L }
+            listOf(sec.room, c.dao.thingsNow().first { it.spot == sec.id }.id)
+        }
         val list = listOf(
             Triple("1-home", Tab.HOME, null),
             Triple("2-room", Tab.HOME, Overlay.Room(hall)),
@@ -79,6 +84,8 @@ abstract class ScreensBase {
             Triple("9-box", Tab.HOME, Overlay.Box(box)),
             Triple("a-add", Tab.HOME, Overlay.Edit(room = hall)),
             Triple("b-settings", Tab.HOME, Overlay.Settings),
+            Triple("c-sections", Tab.HOME, Overlay.Room(shelved)),
+            Triple("d-move-section", Tab.HOME, Overlay.Edit(id = onShelf)),
         )
         var which by mutableStateOf(list[0])
         rule.mainClock.autoAdvance = false

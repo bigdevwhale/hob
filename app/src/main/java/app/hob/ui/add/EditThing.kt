@@ -236,10 +236,10 @@ fun EditThing(o: Overlay.Edit, h: House, nav: Nav) {
                     if (old == null) {
                         val id = c.addThing(base, photo, past.toList())
                         val room = h.roomOf[where.room]
-                        Toast.makeText(ctx, ctx.getString(R.string.remembered, listOfNotNull(room?.name, h.spotOf[where.spot]?.name).joinToString(", ").lowercase()), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, ctx.getString(R.string.remembered, listOfNotNull(room?.name, h.spotName(where.spot).ifBlank { null }).joinToString(", ").lowercase()), Toast.LENGTH_SHORT).show()
                         nav.replace(Overlay.Thing(id))
                     } else {
-                        if (old.spot != base.spot || old.box != base.box) c.move(base, base.spot, base.box, listOfNotNull(h.roomOf[where.room]?.name, h.spotOf[where.spot]?.name).joinToString(" · "))
+                        if (old.spot != base.spot || old.box != base.box) c.move(base, base.spot, base.box, listOfNotNull(h.roomOf[where.room]?.name, h.spotName(where.spot).ifBlank { null }).joinToString(" · "))
                         else c.save(base)
                         photo?.let { c.setPhoto(old.id, it) }
                         nav.close()

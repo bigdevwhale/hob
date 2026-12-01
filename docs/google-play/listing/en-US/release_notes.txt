@@ -1,4 +1,3 @@
-New in 1.0.4:
-• Your own sections can have their own sign.
-• Changing a section now changes the thing's sign too.
-• Places on the home screen wrap onto more lines.
+New in 1.0.5:
+• Places to keep things can have compartments – shelves, drawers – and compartments can have their own.
+• A thing's card shows the whole way: «wardrobe › top shelf».

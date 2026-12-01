@@ -110,6 +110,11 @@
     <string name="pick_spot">Place</string>
     <string name="pick_box">Box</string>
     <string name="plus_spot">+ place</string>
+    <string name="plus_section">+ compartment</string>
+    <string name="new_section">New compartment in «%1$s»</string>
+    <string name="new_section_hint">Left drawer</string>
+    <string name="section_presets">top shelf|middle shelf|bottom shelf|left drawer|right drawer|top drawer|bottom drawer|door|hanging rail</string>
+    <string name="pick_section">Inside «%1$s»</string>
     <string name="plus_box">+ box</string>
     <string name="no_box">No box</string>
     <string name="no_rooms">Add a room first.</string>

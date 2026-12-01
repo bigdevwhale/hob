@@ -44,6 +44,27 @@ class House(
     fun roomOf(t: Thing) = roomOfSpot(t.spot)
     fun placeOf(r: Room) = placeOf[r.place]
     fun spotsIn(room: Long) = spots.filter { it.room == room }
+    /** The spots standing in the room itself, not inside another spot. */
+    fun topSpotsIn(room: Long) = spotsIn(room).filter { it.parent == 0L || spotOf[it.parent]?.room != room }
+    /** The spot's own sections, one level down. */
+    fun sectionsOf(spot: Long) = spots.filter { it.parent == spot && it.id != spot }
+    /** From the room down to [spot]: «wardrobe», «top shelf». Stops on a loop rather than hanging. */
+    fun spotPath(spot: Long): List<Spot> {
+        val out = ArrayDeque<Spot>()
+        var s = spotOf[spot]
+        while (s != null && out.none { it.id == s!!.id }) { out.addFirst(s); s = spotOf[s.parent] }
+        return out
+    }
+    /** «Шкаф › верхняя полка». */
+    fun spotName(spot: Long) = spotPath(spot).joinToString(" › ") { it.name }
+    /** The spot and every section inside it, however deep. */
+    fun under(spot: Long): Set<Long> {
+        val out = linkedSetOf<Long>()
+        val next = ArrayDeque(listOf(spot))
+        while (next.isNotEmpty()) { val id = next.removeFirst(); if (out.add(id)) next += sectionsOf(id).map { it.id } }
+        return out
+    }
+    fun thingsUnder(spot: Long) = under(spot).flatMap { inSpot[it].orEmpty() }
     fun thingsIn(room: Long): List<Thing> = spotsIn(room).flatMap { inSpot[it.id].orEmpty() }
     fun thingsAt(spot: Long) = inSpot[spot].orEmpty()
     fun boxesAt(spot: Long) = boxes.filter { it.spot == spot }
@@ -143,7 +164,7 @@ class House(
         return home.filter { t ->
             (cat == null || t.cat == cat) && words.all { w ->
                 val room = roomOf(t)
-                listOf(t.name, t.note, OwnCat.of(t.cat) ?: "", t.sizeLabel, t.lentTo, room?.name ?: "", spotOf[t.spot]?.name ?: "", boxOf[t.box]?.label ?: "", boxOf[t.box]?.num?.toString() ?: "")
+                listOf(t.name, t.note, OwnCat.of(t.cat) ?: "", t.sizeLabel, t.lentTo, room?.name ?: "", spotName(t.spot), boxOf[t.box]?.label ?: "", boxOf[t.box]?.num?.toString() ?: "")
                     .any { it.lowercase().contains(w) }
             }
         }.sortedBy { it.name.lowercase() }

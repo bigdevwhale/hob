@@ -1,6 +1,8 @@
 package app.hob.data
 
 import android.content.Context
+import androidx.room.AutoMigration
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Delete
@@ -16,8 +18,9 @@ import java.util.UUID
 
 /*
  * The house as the hob knows it: places (the flat, the dacha) hold rooms, rooms hold spots (the top shelf, under
- * the bed), spots hold numbered boxes and loose things. Every row carries a [uid] and an [updated] stamp so two
- * phones can later be merged row by row.
+ * the bed), spots hold numbered boxes and loose things. A spot can hold smaller spots of its own (the wardrobe's
+ * shelves, the desk's left drawer); those keep their parent's room, so a room's spots are still all spots with its
+ * id. Every row carries a [uid] and an [updated] stamp so two phones can later be merged row by row.
  */
 
 fun uid(): String = UUID.randomUUID().toString()
@@ -51,6 +54,8 @@ data class Spot(
     val sort: Int = 0,
     val uid: String = uid(),
     val updated: Long = now(),
+    /** The spot this one is a section of; 0 = stands in the room itself. */
+    @ColumnInfo(defaultValue = "0") val parent: Long = 0,
 )
 
 @Entity
@@ -257,7 +262,11 @@ interface HobDao {
     @Query("DELETE FROM Borrowed") suspend fun clearBorrowed()
 }
 
-@Database(entities = [Place::class, Room::class, Spot::class, Box::class, Thing::class, Kid::class, Measure::class, Event::class, Borrowed::class], version = 1, exportSchema = true)
+@Database(entities = [Place::class, Room::class, Spot::class, Box::class, Thing::class, Kid::class, Measure::class, Event::class, Borrowed::class],
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class HobDb : RoomDatabase() {
     abstract fun dao(): HobDao
 

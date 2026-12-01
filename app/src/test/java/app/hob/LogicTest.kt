@@ -2,11 +2,16 @@ package app.hob
 
 import app.hob.data.Kid
 import app.hob.data.Measure
+import app.hob.data.Place
+import app.hob.data.Room
+import app.hob.data.Settings
 import app.hob.data.Size
+import app.hob.data.Spot
 import app.hob.data.Thing
 import app.hob.domain.Cat
 import app.hob.domain.Growth
 import app.hob.domain.Guess
+import app.hob.domain.House
 import app.hob.domain.moved
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -73,5 +78,29 @@ class LogicTest {
         assertEquals(Cat.TOOLS, Guess.of("drill")?.cat)
         assertEquals("🎈", Guess.of("balloons")?.emoji)
         assertNull(Guess.of("штуковина"))
+    }
+
+    @Test fun spotsHoldSections() {
+        val spots = listOf(
+            Spot(id = 1, room = 1, name = "шкаф"),
+            Spot(id = 2, room = 1, name = "верхняя полка", parent = 1),
+            Spot(id = 3, room = 1, name = "левый ящик", parent = 2),
+            Spot(id = 4, room = 1, name = "под кроватью"),
+            // A loop must not hang anything.
+            Spot(id = 5, room = 1, name = "a", parent = 6),
+            Spot(id = 6, room = 1, name = "b", parent = 5),
+        )
+        val t = Thing(id = 1, name = "Лего", emoji = "", cat = "toys", spot = 3, added = 0, touched = 0)
+        val h = House(Settings(), listOf(Place(id = 1, name = "flat")), listOf(Room(id = 1, place = 1, name = "Детская", emoji = "")), spots, emptyList(), listOf(t),
+            emptyList(), emptyList(), emptyList(), emptyList(), day = today)
+        assertEquals(listOf(1L, 4L), h.topSpotsIn(1).map { it.id })
+        assertEquals(listOf(2L), h.sectionsOf(1).map { it.id })
+        assertEquals("шкаф › верхняя полка › левый ящик", h.spotName(3))
+        assertEquals(setOf(1L, 2L, 3L), h.under(1))
+        assertEquals(listOf(t), h.thingsUnder(1))
+        assertEquals(listOf(t), h.thingsIn(1))
+        assertEquals(listOf(t), h.search("шкаф", null))
+        assertEquals(setOf(5L, 6L), h.under(5))
+        assertEquals(2, h.spotPath(5).size)
     }
 }

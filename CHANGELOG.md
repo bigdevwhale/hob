@@ -6,6 +6,18 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.0.5] - 2026-12-01
+
+### Added
+- A place to keep things can have compartments, and compartments can have their own: the wardrobe's shelves, the desk's left and right drawers. Add one with «+ compartment» in the room, then pick it when you put a thing away (#8).
+- Wherever a thing's place is shown – its card, its history, search, the spreadsheet export – the whole way down is written out: «wardrobe › top shelf».
+
+<!-- tg
+Новое: у места хранения теперь бывают секции, а у секций – свои секции: полки шкафа, левый и правый ящик стола.
+Добавить секцию – кнопка «+ секция» в комнате, выбрать – при добавлении или перекладывании вещи.
+Поиск находит вещь и по названию секции, а в карточке виден весь путь: «шкаф › верхняя полка».
+-->
+
 ## [1.0.4] - 2026-11-25
 
 ### Added

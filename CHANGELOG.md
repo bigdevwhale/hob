@@ -6,6 +6,17 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.0.6] - 2026-12-04
+
+### Added
+- **Jewellery (#7):** a section of its own, 💍; rings, earrings, beads, chains and bracelets are recognised by their names.
+- **Jewellery boxes in any room:** «jewellery box» among the places to keep things, and «rings», «earrings», «chains» among the sections inside.
+
+<!-- tg
+Новый раздел «украшения»: кольца, серьги, бусы, цепочки и браслеты Домовой узнаёт по названию
+Шкатулку можно завести в любой комнате, а внутри – отделения для колец, серёг и цепочек
+-->
+
 ## [1.0.5] - 2026-12-01
 
 ### Added

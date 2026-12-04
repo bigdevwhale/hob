@@ -6,7 +6,7 @@ import app.hob.data.Size
 enum class Cat(val key: String, val emoji: String) {
     CLOTHES("clothes", "👕"), SHOES("shoes", "👟"), TOOLS("tools", "🔧"), TECH("tech", "🔌"), HOLIDAY("holiday", "🎄"),
     DOCS("docs", "📄"), SPORT("sport", "⚽"), KITCHEN("kitchen", "🍳"), TOYS("toys", "🧸"), BOOKS("books", "📚"),
-    GARDEN("garden", "🌱"), OTHER("other", "📦");
+    GARDEN("garden", "🌱"), JEWELRY("jewelry", "💍"), OTHER("other", "📦");
 
     companion object {
         fun of(key: String) = entries.firstOrNull { it.key == key } ?: OTHER
@@ -49,6 +49,11 @@ object Guess {
         Rule("пижам|pyjama|pajama", "👕", Cat.CLOTHES, Size.HEIGHT),
         Rule("шапк|кепк|панам|шляп|hat|cap|beanie", "🧢", Cat.CLOTHES, Size.HEIGHT),
         Rule("шарф|снуд|scarf", "🧣", Cat.CLOTHES),
+        // jewellery (#7): stems picked so a chainsaw, a brochure or Christmas decorations stay where they were
+        Rule("кольц|колеч|перстен|ring", "💍", Cat.JEWELRY),
+        Rule("серьг|серёж|сереж|пусет|earring", "💎", Cat.JEWELRY),
+        Rule("бус|ожерель|колье|necklace|bead", "📿", Cat.JEWELRY),
+        Rule("цепочк|кулон|подвеск|медальон|браслет|брошк|брошь|чокер|pendant|locket|bracelet|brooch|choker|jewel|бижутер", "💎", Cat.JEWELRY),
         Rule("варежк|перчат|рукавиц|mitten|glove", "🧤", Cat.CLOTHES, Size.HEIGHT),
         Rule("носк|sock", "🧦", Cat.CLOTHES),
         Rule("купальник|плавк|swim", "🩱", Cat.CLOTHES, Size.HEIGHT),

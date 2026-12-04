@@ -83,7 +83,7 @@
     <string name="plus_spot_long">+ A place to keep things</string>
     <string name="new_spot">New place</string>
     <string name="new_spot_hint">Top of the wardrobe</string>
-    <string name="spot_presets">top shelf|wardrobe|loft hatch|chest of drawers|under the bed|shelving|shelf|trunk|suitcase</string>
+    <string name="spot_presets">top shelf|wardrobe|loft hatch|chest of drawers|under the bed|shelving|shelf|trunk|suitcase|jewellery box</string>
     <string name="new_box">New box</string>
     <string name="new_box_hint">«Summer», «Cables»</string>
     <string name="new_box_b">It gets number %1$d. Write it on the box with a marker – that’s how you’ll know it.</string>
@@ -113,7 +113,7 @@
     <string name="plus_section">+ compartment</string>
     <string name="new_section">New compartment in «%1$s»</string>
     <string name="new_section_hint">Left drawer</string>
-    <string name="section_presets">top shelf|middle shelf|bottom shelf|left drawer|right drawer|top drawer|bottom drawer|door|hanging rail</string>
+    <string name="section_presets">top shelf|middle shelf|bottom shelf|left drawer|right drawer|top drawer|bottom drawer|door|hanging rail|rings|earrings|chains</string>
     <string name="pick_section">Inside «%1$s»</string>
     <string name="plus_box">+ box</string>
     <string name="no_box">No box</string>
@@ -371,6 +371,7 @@
     <string name="cat_toys">toys</string>
     <string name="cat_books">books</string>
     <string name="cat_garden">garden</string>
+    <string name="cat_jewelry">jewellery</string>
     <string name="cat_other">other</string>
     <plurals name="things">
         <item quantity="one">%d thing</item>

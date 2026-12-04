@@ -103,4 +103,15 @@ class LogicTest {
         assertEquals(setOf(5L, 6L), h.under(5))
         assertEquals(2, h.spotPath(5).size)
     }
+
+    @Test
+    fun jewelleryIsGuessed() {
+        assertEquals(Cat.JEWELRY, Guess.of("Серьги с жемчугом")?.cat)
+        assertEquals(Cat.JEWELRY, Guess.of("Золотое кольцо")?.cat)
+        assertEquals(Cat.JEWELRY, Guess.of("Цепочка серебряная")?.cat)
+        // stems that must not be caught (#7)
+        assertTrue(Guess.of("Ёлочные украшения")?.cat != Cat.JEWELRY)
+        assertTrue(Guess.of("Chainsaw")?.cat != Cat.JEWELRY)
+        assertTrue(Guess.of("Брошюра")?.cat != Cat.JEWELRY)
+    }
 }

@@ -82,7 +82,7 @@ object Words {
     fun cat(ctx: Context, c: Cat): String = ctx.getString(when (c) {
         Cat.CLOTHES -> R.string.cat_clothes; Cat.SHOES -> R.string.cat_shoes; Cat.TOOLS -> R.string.cat_tools; Cat.TECH -> R.string.cat_tech
         Cat.HOLIDAY -> R.string.cat_holiday; Cat.DOCS -> R.string.cat_docs; Cat.SPORT -> R.string.cat_sport; Cat.KITCHEN -> R.string.cat_kitchen
-        Cat.TOYS -> R.string.cat_toys; Cat.BOOKS -> R.string.cat_books; Cat.GARDEN -> R.string.cat_garden; Cat.OTHER -> R.string.cat_other
+        Cat.TOYS -> R.string.cat_toys; Cat.BOOKS -> R.string.cat_books; Cat.GARDEN -> R.string.cat_garden; Cat.JEWELRY -> R.string.cat_jewelry; Cat.OTHER -> R.string.cat_other
     })
 
     /** 12 500 with a thin gap. */
